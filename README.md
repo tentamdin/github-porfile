@@ -25,12 +25,9 @@ This repository is still under development and I will continue to add more featu
 
 ## Screenshots
 <p>
-<img src="https://user-images.githubusercontent.com/38410384/124612221-c7e07e00-de8f-11eb-9032-18fcc212e818.png" alt="status screen" width = "250" >
-<img src="https://user-images.githubusercontent.com/38410384/124612225-c8791480-de8f-11eb-9085-e058ef666349.png" alt="call screen"width = "250" >
-<img src="https://user-images.githubusercontent.com/38410384/124612233-c911ab00-de8f-11eb-8b11-3b09c5ff6cdf.png" alt="dark chat" width = "250">
-<img src="https://user-images.githubusercontent.com/38410384/124612180-c1ea9d00-de8f-11eb-906b-4e1e979283d8.png" alt="dark setting" width = "250">
-<img src="https://user-images.githubusercontent.com/38410384/124612203-c4e58d80-de8f-11eb-8d70-8f533a1a35f1.png" alt="chat" width = "250" >
-<img src="https://user-images.githubusercontent.com/38410384/124612212-c6af5100-de8f-11eb-998b-17de80a68d5c.png" alt="setting" width = "250">
+<img src="docs/screenshots/search-light.png" alt="Search screen with a username field and recent searches" width="250">
+<img src="docs/screenshots/profile-light.png" alt="Profile screen with follower counts and repositories sorted by stars" width="250">
+<img src="docs/screenshots/profile-dark.png" alt="Profile screen in dark mode" width="250">
 </p>
 
 
