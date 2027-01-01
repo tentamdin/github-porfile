@@ -1,31 +1,15 @@
 class RateModel {
-  RateModel({
-    this.limit,
-    this.remaining,
-    this.reset,
-    this.used,
-    this.resource,
-  });
+  const RateModel({required this.limit, required this.remaining, this.reset});
 
-  int limit;
-  int remaining;
-  int reset;
-  int used;
-  String resource;
+  final int limit;
+  final int remaining;
+
+  /// Unix time, in seconds, when the limit resets.
+  final int? reset;
 
   factory RateModel.fromJson(Map<String, dynamic> json) => RateModel(
-        limit: json["limit"],
-        remaining: json["remaining"],
-        reset: json["reset"],
-        used: json["used"],
-        resource: json["resource"],
-      );
-
-  Map<String, dynamic> toJson() => {
-        "limit": limit,
-        "remaining": remaining,
-        "reset": reset,
-        "used": used,
-        "resource": resource,
-      };
+    limit: json['limit'] as int? ?? 60,
+    remaining: json['remaining'] as int? ?? 0,
+    reset: json['reset'] as int?,
+  );
 }

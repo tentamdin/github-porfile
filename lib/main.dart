@@ -1,35 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:git_profile/controllers/user_provider.dart';
-import 'package:git_profile/routes/app_routes.dart';
 import 'package:provider/provider.dart';
 
+import 'controllers/user_provider.dart';
+import 'routes/app_routes.dart';
+import 'theme/app_theme.dart';
+
 void main() {
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  // This widget is the root of your application.
+  const MyApp({super.key, this.createProvider});
+
+  /// Lets tests supply a provider backed by fakes.
+  final UserProvider Function()? createProvider;
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<UserProvider>(
-      create: (_) => UserProvider(),
+      create: (_) => (createProvider ?? UserProvider.new)()..init(),
       child: MaterialApp(
-        title: 'Flutter Demo',
+        title: 'Git Profile',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData.light().copyWith(
-          primaryColor: Colors.black,
-          accentColor: Colors.teal,
-          snackBarTheme: SnackBarThemeData(
-            backgroundColor: Colors.black,
-          ),
-        ),
-        darkTheme: ThemeData.dark().copyWith(
-          scaffoldBackgroundColor: Colors.black,
-          accentColor: Colors.tealAccent,
-          snackBarTheme: SnackBarThemeData(
-            backgroundColor: Colors.white,
-          ),
-        ),
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
         themeMode: ThemeMode.system,
         initialRoute: AppRoutes.home,
         onGenerateRoute: AppRoutes.onGenerateRoute,
