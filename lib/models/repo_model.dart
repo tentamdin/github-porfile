@@ -1,50 +1,36 @@
 class RepoModel {
-  String name, repoLink, description, language;
-  int starCount;
-  int forks;
-  int size;
-  bool isForked;
-
-  RepoModel({
-    this.name,
+  const RepoModel({
+    required this.name,
+    required this.repoLink,
     this.description,
-    this.repoLink,
     this.language,
-    this.forks,
-    this.starCount,
-    this.size,
-    this.isForked,
+    this.starCount = 0,
+    this.isForked = false,
+    this.pushedAt,
   });
 
-  static RepoModel fromMap(Map<String, dynamic> map) {
-    if (map == null) return null;
-    return RepoModel(
-        name: map['name'],
-        repoLink: map['html_url'],
-        description: map["description"],
-        language: map["language"],
-        forks: map["forks"],
-        starCount: map["stargazers_count"],
-        size: map["size"],
-        isForked: map["fork"]);
-  }
+  final String name;
+  final String repoLink;
+  final String? description;
+  final String? language;
+  final int starCount;
+  final bool isForked;
 
-  RepoModel.fromJson(Map<String, dynamic> json) {
-    name = json['name'];
-    repoLink = json['html_url'];
-    description = json["description"];
-    language = json["language"];
-    forks = json["forks"];
-    starCount = json["stargazers_count"];
-    size = json["size"];
-    isForked = json["fork"];
-  }
+  /// When code was last pushed. Null for a repository that never had a push.
+  final DateTime? pushedAt;
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['name'] = this.name;
-    data['html_url'] = this.repoLink;
-    data["description"] = this.description;
-    return data;
-  }
+  factory RepoModel.fromJson(Map<String, dynamic> json) => RepoModel(
+    name: json['name'] as String,
+    repoLink: json['html_url'] as String,
+    description: _textOrNull(json['description']),
+    language: _textOrNull(json['language']),
+    starCount: json['stargazers_count'] as int? ?? 0,
+    isForked: json['fork'] as bool? ?? false,
+    pushedAt: DateTime.tryParse(json['pushed_at'] as String? ?? ''),
+  );
+}
+
+String? _textOrNull(Object? value) {
+  final text = (value as String?)?.trim() ?? '';
+  return text.isEmpty ? null : text;
 }

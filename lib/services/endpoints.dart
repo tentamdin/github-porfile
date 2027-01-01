@@ -1,16 +1,13 @@
 class Endpoints {
   Endpoints._();
 
-  // base url
-  static const String baseUrl = "https://api.github.com";
+  static const String baseUrl = 'https://api.github.com';
 
-  // receiveTimeout
-  static const int receiveTimeout = 5000;
+  static const Duration receiveTimeout = Duration(seconds: 15);
+  static const Duration connectionTimeout = Duration(seconds: 10);
 
-  // connectTimeout
-  static const int connectionTimeout = 10000;
-
-  static const String userParam = "/users";
-  static const String repoParam = "/repos";
-  static const String rateLimit = "/rate_limit";
+  static String user(String username) =>
+      '/users/${Uri.encodeComponent(username)}';
+  static String repos(String username) => '${user(username)}/repos';
+  static const String rateLimit = '/rate_limit';
 }

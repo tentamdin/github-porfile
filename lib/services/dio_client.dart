@@ -1,53 +1,36 @@
 import 'package:dio/dio.dart';
+
 import 'endpoints.dart';
+import 'exceptions.dart';
 
 class DioClient {
-  static BaseOptions options = new BaseOptions(
-    baseUrl: Endpoints.baseUrl,
-    connectTimeout: Endpoints.connectionTimeout,
-    receiveTimeout: Endpoints.receiveTimeout,
-  );
-  Dio _dio = Dio(options);
+  DioClient([Dio? dio])
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              baseUrl: Endpoints.baseUrl,
+              connectTimeout: Endpoints.connectionTimeout,
+              receiveTimeout: Endpoints.receiveTimeout,
+              headers: {'Accept': 'application/vnd.github+json'},
+            ),
+          );
 
+  final Dio _dio;
+
+  /// Returns the decoded body, or throws an [ApiException].
   Future<dynamic> get(
     String uri, {
-    Map<String, dynamic> queryParameters,
-    Options options,
-    CancelToken cancelToken,
-    ProgressCallback onReceiveProgress,
+    Map<String, dynamic>? queryParameters,
   }) async {
     try {
-      final Response response = await _dio.get(
+      final response = await _dio.get<dynamic>(
         uri,
         queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-        onReceiveProgress: onReceiveProgress,
       );
       return response.data;
-    } catch (e) {
-      throw e;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
-  }
-
-  Future<dynamic> post(
-    String uri, {
-    data,
-    Map<String, dynamic> queryParameters,
-    Options options,
-    CancelToken cancelToken,
-    ProgressCallback onSendProgress,
-    ProgressCallback onReceiveProgress,
-  }) async {
-    final Response response = await _dio.post(
-      uri,
-      data: data,
-      queryParameters: queryParameters,
-      options: options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-    return response.data;
   }
 }

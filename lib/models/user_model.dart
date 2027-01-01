@@ -1,44 +1,46 @@
-import 'package:flutter/material.dart';
-
 class UserModel {
-  String name, avataUrl, bio, userName, joinedDate, userLink;
-  int followers, following, repos;
-
-  UserModel({
-    @required this.name,
-    @required this.avataUrl,
-    @required this.userName,
-    @required this.joinedDate,
-    @required this.bio,
-    @required this.repos,
-    @required this.followers,
-    @required this.following,
-    @required this.userLink,
+  const UserModel({
+    required this.userName,
+    required this.userLink,
+    this.name,
+    this.avatarUrl,
+    this.bio,
+    this.location,
+    this.joinedDate,
+    this.repos = 0,
+    this.followers = 0,
+    this.following = 0,
   });
 
-  UserModel.fromJson(Map<String, dynamic> json) {
-    name = json['name'];
-    bio = json['bio'];
-    userName = json["login"];
-    joinedDate = json["created_at"];
-    avataUrl = json['avatar_url'];
-    repos = json["public_repos"];
-    followers = json['followers'];
-    following = json['following'];
-    userLink = json["html_url"];
-  }
+  final String userName;
+  final String userLink;
+  final String? name;
+  final String? avatarUrl;
+  final String? bio;
+  final String? location;
+  final DateTime? joinedDate;
+  final int repos;
+  final int followers;
+  final int following;
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['name'] = this.name;
-    data['bio'] = this.bio;
-    data["login"] = this.userName;
-    data["created_at"] = this.joinedDate;
-    data["public_repos"] = this.repos;
-    data['avatar_url'] = this.avataUrl;
-    data['followers'] = this.followers;
-    data['following'] = this.following;
-    data["html_url"] = this.userLink;
-    return data;
-  }
+  /// The person's name, or their username when they have not set one.
+  String get displayName => name ?? userName;
+
+  factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
+    userName: json['login'] as String,
+    userLink: json['html_url'] as String,
+    name: _textOrNull(json['name']),
+    avatarUrl: _textOrNull(json['avatar_url']),
+    bio: _textOrNull(json['bio']),
+    location: _textOrNull(json['location']),
+    joinedDate: DateTime.tryParse(json['created_at'] as String? ?? ''),
+    repos: json['public_repos'] as int? ?? 0,
+    followers: json['followers'] as int? ?? 0,
+    following: json['following'] as int? ?? 0,
+  );
+}
+
+String? _textOrNull(Object? value) {
+  final text = (value as String?)?.trim() ?? '';
+  return text.isEmpty ? null : text;
 }

@@ -1,45 +1,55 @@
 import 'package:dio/dio.dart';
+import 'package:intl/intl.dart';
 
-class DioExceptions implements Exception {
-  String message;
-  DioExceptions.fromDioError(DioError dioError) {
-    switch (dioError.type) {
-      case DioErrorType.cancel:
-        message = "Request to API server was cancelled";
-        break;
-      case DioErrorType.connectTimeout:
-        message = "Connection timeout with API server";
-        break;
-      case DioErrorType.other:
-        message = "Connection to API server failed due to internet connection";
-        break;
-      case DioErrorType.receiveTimeout:
-        message = "Receive timeout in connection with API server";
-        break;
-      case DioErrorType.response:
-        message =
-            _handleError(dioError.response.statusCode, dioError.response.data);
-        break;
-      case DioErrorType.sendTimeout:
-        message = "Send timeout in connection with API server";
-        break;
+/// A failed request, with a message that can be shown to the person.
+class ApiException implements Exception {
+  const ApiException(this.message, {this.isNotFound = false});
+
+  final String message;
+  final bool isNotFound;
+
+  factory ApiException.fromDio(DioException error) {
+    switch (error.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return const ApiException(
+          'GitHub took too long to respond. Try again.',
+        );
+      case DioExceptionType.badResponse:
+        return _fromResponse(error.response);
+      case DioExceptionType.connectionError:
+        return const ApiException(
+          "Can't reach GitHub. Check your connection and try again.",
+        );
       default:
-        message = "Something went wrong";
-        break;
+        return const ApiException('Something went wrong. Try again.');
     }
   }
 
-  String _handleError(int statusCode, dynamic error) {
-    switch (statusCode) {
-      case 400:
-        return 'Bad request';
-      case 404:
-        return error["message"];
-      case 500:
-        return 'Internal server error';
-      default:
-        return 'Oops something went wrong';
+  static ApiException _fromResponse(Response<dynamic>? response) {
+    final status = response?.statusCode;
+    if (status == 404) {
+      return const ApiException('Not found on GitHub.', isNotFound: true);
     }
+    final remaining = response?.headers.value('x-ratelimit-remaining');
+    if (status == 429 || (status == 403 && remaining == '0')) {
+      final reset = int.tryParse(
+        response?.headers.value('x-ratelimit-reset') ?? '',
+      );
+      if (reset == null) {
+        return const ApiException(
+          "GitHub's request limit is used up. Try again later.",
+        );
+      }
+      final time = DateFormat.jm().format(
+        DateTime.fromMillisecondsSinceEpoch(reset * 1000),
+      );
+      return ApiException(
+        "GitHub's hourly request limit is used up. Try again after $time.",
+      );
+    }
+    return ApiException('GitHub returned an error ($status). Try again later.');
   }
 
   @override
